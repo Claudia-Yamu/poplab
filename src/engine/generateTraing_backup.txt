@@ -1,0 +1,65 @@
+import { movements } from "@/data/movements";
+import { directions } from "@/data/training/directions";
+import { rhythms } from "@/data/training/rhythms";
+import { bpms } from "@/data/training/bpms";
+import {
+  filterRecentMovements,
+} from "./generator/historyFilter";
+
+
+import {
+  historyStorage,
+} from "@/lib/storage/history";
+
+import type { Training } from "@/types/training";
+import type { Movement } from "@/types/movement";
+
+function weightedRandom(items: Movement[]): Movement {
+  const total = items.reduce((sum, i) => sum + (i.weight ?? 1), 0);
+
+  let r = Math.random() * total;
+
+  for (const item of items) {
+    r -= item.weight ?? 1;
+    if (r <= 0) return item;
+  }
+
+  return items[0];
+}
+
+export function generateTraining(): Training {
+  const history =
+  historyStorage.load();
+
+
+
+const availableMovements =
+  filterRecentMovements(
+    movements,
+    history,
+    3
+  );
+
+
+
+const movement =
+  weightedRandom(
+    availableMovements
+  );
+  const direction =
+    directions[Math.floor(Math.random() * directions.length)];
+  const rhythm =
+    rhythms[Math.floor(Math.random() * rhythms.length)];
+  const bpm =
+    bpms[Math.floor(Math.random() * bpms.length)];
+
+  return {
+    id: crypto.randomUUID(),
+    name: movement.name,
+    movement,
+    direction,
+    rhythm,
+    bpm,
+    createdAt: new Date().toISOString(),
+  };
+}
