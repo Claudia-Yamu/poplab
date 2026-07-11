@@ -3,11 +3,13 @@ const KEY = "poplab_training";
 
 export interface StoredTraining {
 
-  date: string;
+  date:string;
 
-  completed: boolean;
+  completed:boolean;
 
-  training: any;
+  training:any;
+
+  duration:number;
 
 }
 
@@ -91,6 +93,10 @@ export const trainingStorage = {
           data.training ??
           data,
 
+        duration:
+        data.duration ??
+        0,
+
       };
 
 
@@ -114,7 +120,8 @@ export const trainingStorage = {
 
 
   save(
-    training:any
+  training:any,
+  duration:number = 0
   ) {
 
 
@@ -144,6 +151,8 @@ export const trainingStorage = {
 
       training,
 
+      duration
+
 
     };
 
@@ -170,7 +179,9 @@ export const trainingStorage = {
 
 
 
-  complete() {
+  complete(
+  duration:number = 0
+  ) { 
 
 
 
@@ -226,8 +237,8 @@ export const trainingStorage = {
     current.completed =
       true;
 
-
-
+    current.duration =
+    duration;
 
 
     localStorage.setItem(

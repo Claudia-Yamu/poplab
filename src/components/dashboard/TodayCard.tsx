@@ -14,7 +14,12 @@ import {
   settingsStorage,
 } from "@/lib/storage/settings";
 
+import {
+  useTrainingFeedback
+} from "@/hooks/useTrainingFeedback";
 
+
+import FeedbackPanel from "@/components/training/FeedbackPanel";
 
 function renderDifficulty(level?: number) {
 
@@ -35,8 +40,6 @@ function renderDifficulty(level?: number) {
 
 
 export default function TodayCard() {
-
-  
   
   const {
 
@@ -63,6 +66,11 @@ export default function TodayCard() {
 
   } = useTraining();
 
+  const feedback =
+  useTrainingFeedback(
+  training,
+  duration
+  );
 
   if (!training) {
 
@@ -238,6 +246,7 @@ export default function TodayCard() {
 
 
   return (
+    <>
 
     <div className="
       rounded-xl
@@ -439,8 +448,8 @@ export default function TodayCard() {
 
               <button
 
-                onClick={() =>
-                  completeTraining(duration)
+                onClick={
+                  feedback.open
                 }
 
 
@@ -643,11 +652,9 @@ export default function TodayCard() {
               </button>
 
 
-
             </div>
 
-
-
+            
           </>
 
 
@@ -658,6 +665,62 @@ export default function TodayCard() {
 
 
     </div>
+
+          <FeedbackPanel
+
+            visible={
+              feedback.visible
+            }
+
+
+            feeling={
+              feedback.feeling
+            }
+
+
+            accuracy={
+              feedback.accuracy
+            }
+
+
+            setFeeling={
+              feedback.setFeeling
+            }
+
+
+            setAccuracy={
+              feedback.setAccuracy
+            }
+
+
+            onCancel={
+              feedback.close
+            }
+
+
+            onSubmit={()=>{
+
+            const result =
+            feedback.submit();
+
+
+            if(result){
+
+            completeTraining(
+            duration,
+            result.feeling,
+            result.accuracy
+            );
+
+            }
+
+            }}
+
+
+          />
+
+     </>
+
 
   );
 

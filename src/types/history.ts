@@ -39,13 +39,10 @@ export interface HistoryRecord {
   bpm:number;
 
 
-  improvement:{
-
-    ability:AbilityType;
-
-    amount:number;
-
-  };
+  improvements:{
+  ability:AbilityType;
+  amount:number;
+  }[];
 
 
 }

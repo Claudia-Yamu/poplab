@@ -10,9 +10,6 @@ import {
   generateTraining,
 } from "@/engine/generateTraining";
 
-import {
-  recordTraining,
-} from "@/engine/history/recorder";
 
 import {
   settingsStorage,
@@ -22,15 +19,30 @@ import {
   streakStorage,
 } from "@/lib/storage/streak";
 
-import type {
- AbilityType
-} from "@/types/ability";
+
+import {
+  applySkillImprovement
+} from "@/engine/skill/updateSkill"; 
+
 
 
 import {
- improveSkill
-} from "@/engine/skill/updateSkill";
+createTrainingFeedback,
+saveTrainingFeedback
+}
+from "@/engine/evaluation/evaluationService";
 
+import {
+  getAdaptiveContext
+} from "@/engine/adaptive/getAdaptiveContext";
+
+import {
+  resolveBpm
+} from "@/engine/adaptive/resolveBpm";
+
+import {
+  recordTraining,
+} from "@/engine/history/recorder";
 
 type TrainingStatus =
   | "idle"
@@ -87,6 +99,10 @@ export function useTraining() {
         stored.training
       );
 
+      setDuration(
+      stored.duration ?? 0
+      );
+
 
       if (
         stored.completed
@@ -124,12 +140,28 @@ export function useTraining() {
 
 
     const next =
-      generateTraining();
+    generateTraining();
+
+
+
+    const adaptive =
+    getAdaptiveContext();
 
 
 
     next.parameters.bpm =
-  settings.defaultBpm;
+    resolveBpm({
+
+    defaultBpm:
+    settings.defaultBpm,
+
+    trainingBpm:
+    next.parameters.bpm,
+
+    adjustment:
+    adaptive.bpmAdjust
+
+    });
 
 
 
@@ -284,22 +316,17 @@ export function useTraining() {
   }
 
 
-
-
-
-
-
-
-
   function completeTraining(
-duration = 0
-) {
+  duration = 0,
+  feeling:
+  "easy"
+  |
+  "normal"
+  |
+  "hard" = "normal",
+  accuracy = 100
+  ) {
 
-  console.log(
-  "complete clicked",
-  duration,
-  training
-);
 
 if(
 !training
@@ -309,34 +336,49 @@ return;
 
 
 
-const goal =
-training.primaryAbility 
-||
-"Timing";
 
 
+const feedback =
+createTrainingFeedback({
+
+training,
+
+duration,
+
+feeling,
+
+accuracy,
+
+completed:true
+
+});
+
+
+applySkillImprovement(
+feedback.affectedAbilities
+);
 
 recordTraining({
 
-  training,
+training,
 
-  duration,
+duration,
 
-  goal: goal as AbilityType
+goal:
+training.primaryAbility,
+
+improvements:
+feedback.affectedAbilities
 
 });
 
 
 
-improveSkill([
-
-goal as AbilityType
-
-]);
 
 
-
-trainingStorage.complete();
+trainingStorage.complete(
+duration
+);
 
 
 

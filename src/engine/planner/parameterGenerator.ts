@@ -2,13 +2,16 @@ import type {
   AbilityType
 } from "@/types/ability";
 
+
 import type {
   ExerciseParameters,
   DirectionSymbol
 } from "@/types/exercise";
 
 
-const directions:DirectionSymbol[] = [
+
+
+const directions:DirectionSymbol[]=[
 
 "↑",
 "↗",
@@ -24,142 +27,127 @@ const directions:DirectionSymbol[] = [
 
 
 
+
 function randomDirections(
 count:number
-):DirectionSymbol[] {
+):DirectionSymbol[]{
 
 
- return [
-   ...directions
- ]
- .sort(
-   ()=>Math.random()-0.5
- )
- .slice(
-   0,
-   count
- );
+return [
+  ...directions
+]
+.sort(
+()=>Math.random()-0.5
+)
+.slice(
+0,
+count
+);
+
 
 }
 
 
-
-
-
-function generateTiming(
-level:number
-):ExerciseParameters {
-
-
- if(level<=1){
-
-  return {
-
-    rhythm:"2 Beat",
-
-    bpm:70
-
-  };
-
- }
-
-
- if(level===2){
-
-  return {
-
-    rhythm:"1 Beat",
-
-    bpm:80
-
-  };
-
- }
-
-
- return {
-
-   rhythm:"1/2 Beat",
-
-   bpm:90
-
- };
-
-}
-
-
-
-
-
-function generateDirection(
-level:number
-):ExerciseParameters {
-
- if(level<=0){
-
-  return {
-
-    directions:[
-      "→",
-      "←"
-    ]
-
-  };
-
- }
-
-
- if(level===1){
-
-  return {
-
-   directions:
-    randomDirections(4)
-
-  };
-
- }
-
-
- return {
-
-  directions:
-   randomDirections(8)
-
- };
-
-}
-
-
-function generateCommonParameters(
-level:number
-):ExerciseParameters {
-
-return {
-
-directions:
- randomDirections(
-   level >=2 ? 8 : 4
- ),
-
-rhythm:
- level<=1
- ?"2 Beat"
- :"1 Beat",
-
-bpm:
- level<=1
- ?70
- :80
-
-};
-
-}
 
 
 
 
 export function generateParameters(
+
+primaryAbility:AbilityType,
+
+secondaryAbility:AbilityType,
+
+level:number
+
+):ExerciseParameters {
+
+
+const baseParameters =
+generatePrimaryParameters(
+primaryAbility,
+level
+);
+
+
+const withSecondary =
+applySecondaryAbility(
+baseParameters,
+secondaryAbility,
+level
+);
+
+
+return ensureDirections(
+withSecondary,
+level
+);
+
+
+}
+
+function ensureDirections(
+parameters:ExerciseParameters,
+level:number
+):ExerciseParameters {
+
+
+if(
+parameters.directions &&
+parameters.directions.length>0
+){
+return parameters;
+}
+
+
+
+return {
+
+...parameters,
+
+directions:
+randomDirections(
+directionCount(level)
+)
+
+};
+
+
+}
+
+
+
+function directionCount(
+level:number
+){
+
+if(level>=50){
+
+return 8;
+
+}
+
+
+if(level>=20){
+
+return 6;
+
+}
+
+
+return 4;
+
+}
+
+
+
+
+
+
+
+
+
+function generatePrimaryParameters(
 
 ability:AbilityType,
 
@@ -169,100 +157,335 @@ level:number
 
 
 
- switch(ability){
+const bpm =
+level<=20
+?
+70
+:
+level<=50
+?
+80
+:
+90;
 
 
 
- case "Timing":
+
+
+switch(ability){
+
+
+
+case "Direction":
 
 return {
 
-...generateTiming(level),
 
 directions:
-randomDirections(4)
+randomDirections(
+directionCount(level)
+),
+
+
+rhythm:
+"1 Beat",
+
+
+bpm
+
 
 };
 
 
 
 
- case "Direction":
 
-  return {
+case "Timing":
 
-    ...generateDirection(level)
-
-  };
+return {
 
 
+rhythm:
+level>50
+?
+"1/2 Beat"
+:
+"2 Beat",
 
 
-
- case "Weight":
-
-  return {
-
-    weight:
-      level < 2
-      ?
-      "light"
-      :
-      "medium",
+bpm
 
 
-    height:
-      "middle"
-
-  };
+};
 
 
 
 
 
- case "HitControl":
 
-  return {
+case "HitControl":
 
-    weight:
-      "heavy"
-
-  };
+return {
 
 
+weight:
+"heavy",
 
 
+rhythm:
+"1 Beat",
 
- case "Freeze":
 
-  return {
+bpm
 
-    freeze:
-      level < 2
-      ?
-      "beat"
-      :
-      "random"
 
-  };
+};
 
 
 
 
 
- default:
-
-  return {
-
-    rhythm:"1 Beat",
-
-    bpm:80
-
-  };
 
 
- }
+case "Weight":
+
+return {
+
+weight:
+level>50
+?
+"medium"
+:
+"light",
+
+height:
+"middle",
+
+bpm
+
+};
+
+
+
+
+
+
+case "Freeze":
+
+return {
+
+
+freeze:
+level>50
+?
+"random"
+:
+"beat",
+
+bpm
+
+
+};
+
+
+
+
+
+
+
+case "Groove":
+
+return {
+
+
+rhythm:
+"Shuffle",
+
+
+bpm
+
+
+};
+
+
+
+
+
+
+
+
+case "Connection":
+
+return {
+
+
+directions:
+randomDirections(
+directionCount(level)
+),
+
+
+rhythm:
+"1 Beat",
+
+
+bpm
+
+
+};
+
+
+
+
+
+
+
+
+case "Musicality":
+
+return {
+
+
+rhythm:
+"Random",
+
+
+bpm
+
+
+};
+
+
+
+
+
+
+default:
+
+return {
+
+
+rhythm:
+"1 Beat",
+
+
+bpm
+
+
+};
+
+
+}
 
 
 
 }
+
+
+
+
+
+
+
+
+
+function applySecondaryAbility(
+
+parameters:ExerciseParameters,
+
+secondaryAbility:AbilityType,
+
+level:number
+
+):ExerciseParameters {
+
+
+
+switch(secondaryAbility){
+
+
+
+case "Timing":
+
+return {
+
+
+...parameters,
+
+
+rhythm:
+parameters.rhythm
+??
+"1 Beat",
+
+
+bpm:
+Math.max(
+parameters.bpm ?? 70,
+80
+)
+
+
+};
+
+
+
+
+
+
+case "Weight":
+
+return {
+
+
+...parameters,
+
+
+weight:
+level>=50
+?
+"medium"
+:
+"light"
+
+
+};
+
+
+
+
+
+
+
+case "Freeze":
+
+return {
+
+
+...parameters,
+
+
+freeze:
+"beat"
+
+
+};
+
+
+
+
+
+
+
+default:
+
+return parameters;
+
+
+
+}
+
+
+
+}
+

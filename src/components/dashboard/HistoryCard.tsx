@@ -58,6 +58,43 @@ export default function HistoryCard() {
                     {item.direction} · {item.rhythm} · {item.bpm} BPM
                   </p>
 
+                  <p className="mt-2 text-sm">
+                    {item.duration}s
+                  </p>
+
+
+                  {
+                    item.improvements &&
+                    item.improvements.length > 0 && (
+
+                      <div className="mt-2 flex flex-wrap gap-2">
+
+                        {
+                          item.improvements.map(
+                            (improvement, i)=>(
+                              <span
+                                key={i}
+                                className="
+                                  rounded-full
+                                  bg-slate-100
+                                  px-2
+                                  py-1
+                                  text-xs
+                                "
+                              >
+                                {improvement.ability}
+                                {" +"}
+                                {improvement.amount}
+                              </span>
+                            )
+                          )
+                        }
+
+                      </div>
+
+                    )
+                  }
+
                 </div>
 
                 <span className="text-xs text-slate-400">

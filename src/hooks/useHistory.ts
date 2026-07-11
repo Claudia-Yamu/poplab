@@ -6,15 +6,48 @@ import {
   historyStorage,
 } from "@/lib/storage/history";
 
+import type {
+  AbilityType
+} from "@/types/ability";
 
+interface HistoryImprovement {
+
+  ability: AbilityType;
+
+  amount:number;
+
+}
+
+
+interface TrainingHistoryItem {
+
+  id:string;
+
+  name:string;
+
+  direction:string;
+
+  rhythm:string;
+
+  bpm:number;
+
+  duration:number;
+
+  goal:AbilityType;
+
+  completedAt:string;
+
+  improvements:HistoryImprovement[];
+
+}
 
 export function useHistory() {
 
 
   const [
-    history,
-    setHistory
-  ] = useState<any[]>([]);
+  history,
+  setHistory
+] = useState<TrainingHistoryItem[]>([]);
 
 
 

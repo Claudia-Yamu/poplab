@@ -14,17 +14,21 @@ import type {
 
 
 
-interface RecordInput {
+import type {
+ SkillImprovement
+} from "@/types/skill";
 
+
+
+interface RecordInput {
 
   training: Training;
 
-
   duration:number;
-
 
   goal:AbilityType;
 
+  improvements:SkillImprovement[];
 
 }
 
@@ -38,7 +42,9 @@ training,
 
 duration,
 
-goal
+goal,
+
+improvements
 
 }:RecordInput
 ){
@@ -99,16 +105,7 @@ new Date()
 
 
 
-improvement:{
-
-
-ability:goal,
-
-
-amount:2
-
-
-}
+improvements
 
 
 

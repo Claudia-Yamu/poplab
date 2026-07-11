@@ -8,8 +8,60 @@ import {
 } from "@/data/defaultSkill";
 
 
+
 const KEY =
 "poplab_skill";
+
+
+
+
+
+function cloneDefault()
+:SkillProfile {
+
+
+return {
+
+Timing:
+defaultSkillProfile.Timing,
+
+
+Direction:
+defaultSkillProfile.Direction,
+
+
+Weight:
+defaultSkillProfile.Weight,
+
+
+HitControl:
+defaultSkillProfile.HitControl,
+
+
+Freeze:
+defaultSkillProfile.Freeze,
+
+
+Groove:
+defaultSkillProfile.Groove,
+
+
+Connection:
+defaultSkillProfile.Connection,
+
+
+Musicality:
+defaultSkillProfile.Musicality,
+
+
+};
+
+
+}
+
+
+
+
 
 
 
@@ -17,18 +69,27 @@ export const skillStorage={
 
 
 
-load():
-SkillProfile {
+
+
+load()
+:SkillProfile {
+
 
 
 if(
 typeof window==="undefined"
 ){
 
-return defaultSkillProfile;
+return cloneDefault();
 
 }
 
+
+
+
+
+
+try{
 
 
 const data =
@@ -38,13 +99,30 @@ localStorage.getItem(KEY);
 
 if(!data){
 
-return defaultSkillProfile;
+return cloneDefault();
 
 }
 
 
 
-return JSON.parse(data);
+return {
+
+...cloneDefault(),
+
+...JSON.parse(data)
+
+};
+
+
+
+}catch{
+
+
+return cloneDefault();
+
+
+}
+
 
 
 },
@@ -52,9 +130,21 @@ return JSON.parse(data);
 
 
 
+
+
+
 save(
 profile:SkillProfile
 ){
+
+
+if(
+typeof window==="undefined"
+){
+
+return;
+
+}
 
 
 localStorage.setItem(
@@ -67,7 +157,20 @@ JSON.stringify(profile)
 
 
 
+
+
+
 clear(){
+
+
+if(
+typeof window==="undefined"
+){
+
+return;
+
+}
+
 
 
 localStorage.removeItem(KEY);

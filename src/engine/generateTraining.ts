@@ -7,8 +7,6 @@ import type {
   Training
 } from "@/types/training";
 
-import type { Movement }
-from "@/types/movement";
 
 
 
@@ -16,78 +14,89 @@ export function generateTraining()
 :Training {
 
 
-  const exercise =
-    generateAdaptiveTraining();
+
+const exercise =
+generateAdaptiveTraining();
 
 
 
-  return {
 
 
-    id:
-      exercise.id,
+return {
 
 
-
-    name:
-      exercise.name,
+id:
+exercise.id,
 
 
 
-    movement:
-      exercise.movement,
+name:
+exercise.name,
 
 
 
-    primaryAbility:
-      exercise.primaryAbility,
+movement:
+exercise.movement,
 
 
 
-    secondaryAbility:
-      undefined,
+primaryAbility:
+exercise.primaryAbility,
 
 
 
-    parameters:{
-
-
-      directions:
-        exercise.parameters.directions
-        ??
-        [],
+secondaryAbility:
+exercise.secondaryAbility,
 
 
 
-      rhythm:
-        exercise.parameters.rhythm ?? "1 Beat",
+level:
+exercise.level,
 
 
 
-      bpm:
-        exercise.parameters.bpm ?? 80,
+parameters:{
+
+
+directions:
+exercise.parameters.directions
+??
+[],
+
+
+rhythm:
+exercise.parameters.rhythm
+??
+"1 Beat",
+
+
+bpm:
+exercise.parameters.bpm
+??
+80,
+
+
+duration:
+exercise.duration
+
+
+},
 
 
 
-      duration:
-        exercise.duration,
 
-
-    },
-
-
-
-    coachTip:
-      exercise.coachTip,
+coachTip:
+exercise.coachTip,
 
 
 
-    createdAt:
-      new Date()
-      .toISOString(),
+createdAt:
+new Date()
+.toISOString()
 
 
-  };
+
+};
 
 
 }

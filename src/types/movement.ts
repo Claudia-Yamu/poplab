@@ -1,3 +1,8 @@
+import type {
+  AbilityType
+} from "./ability";
+
+
 export type MovementCategory =
   | "Foundation"
   | "Animation"
@@ -13,19 +18,9 @@ export type BodyPart =
   | "chest"
   | "head"
   | "hip"
+  | "leg"
   | "full-body";
 
-
-
-export type AbilityType =
-  | "Timing"
-  | "Direction"
-  | "Weight"
-  | "HitControl"
-  | "Freeze"
-  | "Groove"
-  | "Connection"
-  | "Musicality";
 
 
 
@@ -44,6 +39,8 @@ export interface MovementAbility {
 
 
 }
+
+
 
 
 
@@ -72,6 +69,7 @@ export interface MovementConstraint {
 
 
 
+
 export interface Movement {
 
 
@@ -89,10 +87,21 @@ export interface Movement {
 
 
 
+  /*
+    动作基础权重
+
+    用于 generator
+    选择概率
+  */
   weight:number;
 
 
 
+  /*
+    难度等级
+
+    1-5
+  */
   difficulty:number;
 
 

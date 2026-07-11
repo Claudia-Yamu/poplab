@@ -9,6 +9,8 @@ import type {
 
 
 
+
+
 export interface TrainingParameters {
 
 
@@ -28,13 +30,19 @@ export interface TrainingParameters {
 
 
 
+
+
+
+
 export interface Training {
 
 
   id:string;
 
 
+
   name:string;
+
 
 
   movement:Movement;
@@ -49,6 +57,15 @@ export interface Training {
 
 
 
+  /*
+    当前训练等级
+
+    来自 skill profile
+  */
+  level:number;
+
+
+
   parameters:TrainingParameters;
 
 
@@ -58,6 +75,7 @@ export interface Training {
 
 
   createdAt?:string;
+
 
 
 }
